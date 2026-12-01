@@ -1,0 +1,8 @@
+# Ignore uploaded user files while preserving folder protection
+uploads/*
+!uploads/.htaccess
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.log
