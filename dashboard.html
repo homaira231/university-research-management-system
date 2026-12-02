@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard — ResearchHub</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+    <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle-input" aria-label="Toggle menu">
+    <label for="sidebar-toggle" class="sidebar-backdrop"></label>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <a href="dashboard.php" class="brand-link">
+                <span class="brand-mark">R</span>
+                <div>
+                    <span class="brand-title">ResearchHub</span>
+                    <span class="brand-sub">Student Portal</span>
+                </div>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Primary">
+            <a href="../index.html" class="nav-item">
+                <span class="nav-icon">&#127968;</span>
+                <span class="nav-label">Home Page</span>
+            </a>
+            <a href="dashboard.php" class="nav-item active">
+                <span class="nav-icon">&#9638;</span>
+                <span class="nav-label">Dashboard</span>
+            </a>
+            <a href="projects.php" class="nav-item">
+                <span class="nav-icon">&#128193;</span>
+                <span class="nav-label">Research Projects</span>
+            </a>
+            <a href="team_finder.php" class="nav-item">
+                <span class="nav-icon">&#10024;</span>
+                <span class="nav-label">AI Team Finder</span>
+            </a>
+            <a href="supervisors.php" class="nav-item">
+                <span class="nav-icon">&#127891;</span>
+                <span class="nav-label">Supervisors</span>
+            </a>
+            <a href="notifications.php" class="nav-item">
+                <span class="nav-icon">&#128276;</span>
+                <span class="nav-label">Notifications</span>
+            </a>
+            <a href="profile.php" class="nav-item">
+                <span class="nav-icon">&#128100;</span>
+                <span class="nav-label">My Profile</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-chip">
+                <div class="user-avatar">S</div>
+                <div class="user-meta">
+                    <div class="user-name">Student Account</div>
+                    <div class="user-role">Student Portal</div>
+                </div>
+            </div>
+            <a href="../auth/supervisor_login.html" class="btn btn-primary btn-sm btn-block mb-1">Supervisor Login</a>
+            <a href="../auth/logout.php" class="btn btn-outline btn-sm btn-block">Sign Out</a>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar">
+            <div class="topbar-left">
+                <label for="sidebar-toggle" class="menu-btn" title="Menu">&#9776;</label>
+                <h1 class="page-heading">Student Dashboard</h1>
+            </div>
+            <div class="topbar-right">
+                <a href="../index.html" class="btn btn-outline btn-sm">Home</a>
+                <a href="../auth/supervisor_login.html" class="btn btn-outline btn-sm">Supervisor Login</a>
+                <a href="notifications.php" class="notif-pill">Alerts</a>
+                <span class="role-pill">Student</span>
+            </div>
+        </header>
+
+        <main class="content-wrap">
+            <div class="card mb-3">
+                <div class="flex-between">
+                    <div>
+                        <h2 class="card-title">Quick Actions</h2>
+                        <p class="text-sm text-muted mb-0">Start a project, discover AI-matched teammates, or request a supervisor.</p>
+                    </div>
+                    <div class="flex-wrap">
+                        <a href="projects.php#create-project" class="btn btn-primary btn-sm">+ New Research Project</a>
+                        <a href="team_finder.php" class="btn btn-accent btn-sm">AI Team Finder</a>
+                        <a href="supervisors.php" class="btn btn-outline btn-sm">Find Supervisor</a>
+                        <a href="profile.php" class="btn btn-outline btn-sm">Update Skills</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Live Student Workspace</h2>
+                    <a href="../auth/student_login.html" class="btn btn-primary btn-sm">Sign In for Live Data</a>
+                </div>
+                <p class="text-sm text-muted mb-0">
+                    Sign in via <a href="../auth/student_login.html">Student Login</a> to load your live projects, tasks, AI team recommendations, and supervisor updates from MySQL.
+                </p>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>
