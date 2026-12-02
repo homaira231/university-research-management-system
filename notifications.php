@@ -1,7 +1,7 @@
 <?php
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'layout.php';
 
-$user = require_role('student');
+$user = require_role('supervisor');
 $uid = (int) $user['id'];
 $pdo = db();
 
@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (isset($_POST['notif_id'])) {
         $pdo->prepare('UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?')->execute([(int) $_POST['notif_id'], $uid]);
     }
-    redirect('student/notifications.php');
+    redirect('supervisor/notifications.php');
 }
 
 $stmt = $pdo->prepare('SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 50');

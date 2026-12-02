@@ -1,7 +1,7 @@
 <?php
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'layout.php';
 
-$user = require_role('student');
+$user = require_role('supervisor');
 $uid = (int) $user['id'];
 $pdo = db();
 
@@ -9,15 +9,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     $fullName = trim($_POST['full_name'] ?? '');
     $department = trim($_POST['department'] ?? '');
-    $studentCode = trim($_POST['student_code'] ?? '');
-    $semester = trim($_POST['semester'] ?? '');
+    $designation = trim($_POST['designation'] ?? 'Assistant Professor');
+    $officeRoom = trim($_POST['office_room'] ?? '');
     $phone = trim($_POST['phone'] ?? '');
-    $availability = $_POST['availability_status'] ?? 'available';
-    if (!in_array($availability, ['available', 'in_team', 'busy'], true)) {
-        $availability = 'available';
-    }
-    $skills = trim($_POST['skills'] ?? '');
-    $interests = trim($_POST['research_interests'] ?? '');
+    $maxProjects = max(1, min(30, (int) ($_POST['max_projects'] ?? 5)));
+    $isAccepting = isset($_POST['is_accepting']) ? 1 : 0;
+    $expertise = trim($_POST['expertise_areas'] ?? '');
     $bio = trim($_POST['bio'] ?? '');
 
     if ($fullName === '' || $department === '') {
@@ -25,107 +22,109 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $pdo->beginTransaction();
         try {
-            $uStmt = $pdo->prepare('UPDATE users SET full_name = ?, department = ? WHERE id = ?');
-            $uStmt->execute([$fullName, $department, $uid]);
-
-            $pStmt = $pdo->prepare(
-                'INSERT INTO student_profiles (user_id, student_code, semester, phone, availability_status, skills, research_interests, bio)
+            $pdo->prepare('UPDATE users SET full_name = ?, department = ? WHERE id = ?')->execute([$fullName, $department, $uid]);
+            $pdo->prepare(
+                'INSERT INTO supervisor_profiles (user_id, designation, office_room, phone, max_projects, is_accepting, expertise_areas, bio)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                  ON DUPLICATE KEY UPDATE
-                 student_code = VALUES(student_code),
-                 semester = VALUES(semester),
+                 designation = VALUES(designation),
+                 office_room = VALUES(office_room),
                  phone = VALUES(phone),
-                 availability_status = VALUES(availability_status),
-                 skills = VALUES(skills),
-                 research_interests = VALUES(research_interests),
+                 max_projects = VALUES(max_projects),
+                 is_accepting = VALUES(is_accepting),
+                 expertise_areas = VALUES(expertise_areas),
                  bio = VALUES(bio)'
-            );
-            $pStmt->execute([$uid, $studentCode, $semester, $phone, $availability, $skills, $interests, $bio]);
+            )->execute([$uid, $designation, $officeRoom, $phone, $maxProjects, $isAccepting, $expertise, $bio]);
 
             $pdo->commit();
-            set_flash('success', 'Student profile updated successfully.');
+            set_flash('success', 'Supervisor profile updated successfully.');
         } catch (Throwable $e) {
             $pdo->rollBack();
             set_flash('error', 'Failed to update profile.');
         }
-        redirect('student/profile.php');
+        redirect('supervisor/profile.php');
     }
 }
 
 $stmt = $pdo->prepare(
     'SELECT u.full_name, u.email, u.department, sp.*
      FROM users u
-     LEFT JOIN student_profiles sp ON sp.user_id = u.id
+     LEFT JOIN supervisor_profiles sp ON sp.user_id = u.id
      WHERE u.id = ? LIMIT 1'
 );
 $stmt->execute([$uid]);
 $profile = $stmt->fetch();
 
-render_dashboard_start('Student Profile', 'profile', $user);
+render_dashboard_start('Supervisor Profile', 'profile', $user);
 ?>
 
-<div class="card" style="max-width: 820px;">
-    <div class="card-header">
-        <div>
-            <h2 class="card-title">Manage Student Profile</h2>
-            <p class="text-xs text-muted mb-0">Accurate skills and research interests improve AI-based teammate recommendations.</p>
+<div class="grid-2" style="align-items: start;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Supervisor Profile</h2>
+            <span class="badge <?= (int) ($profile['is_accepting'] ?? 1) === 1 ? 'badge-success' : 'badge-neutral' ?>">
+                <?= (int) ($profile['is_accepting'] ?? 1) === 1 ? 'Accepting Students' : 'Paused' ?>
+            </span>
         </div>
-        <span class="badge <?= e(status_badge_class($profile['availability_status'] ?? 'available')) ?>">
-            <?= e(labelize($profile['availability_status'] ?? 'available')) ?>
-        </span>
+
+        <form method="post" action="">
+            <?= csrf_field() ?>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="full_name">Full Name *</label>
+                    <input class="form-control" id="full_name" name="full_name" required value="<?= e($profile['full_name']) ?>">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email">Official Email</label>
+                    <input class="form-control" id="email" value="<?= e($profile['email']) ?>" disabled>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="department">Department *</label>
+                    <input class="form-control" id="department" name="department" required value="<?= e($profile['department']) ?>">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="designation">Designation</label>
+                    <input class="form-control" id="designation" name="designation" value="<?= e($profile['designation'] ?? 'Assistant Professor') ?>">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="office_room">Office / Room</label>
+                    <input class="form-control" id="office_room" name="office_room" value="<?= e($profile['office_room'] ?? '') ?>">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="phone">Phone</label>
+                    <input class="form-control" id="phone" name="phone" value="<?= e($profile['phone'] ?? '') ?>">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="max_projects">Max Concurrent Projects</label>
+                    <input class="form-control" id="max_projects" name="max_projects" type="number" min="1" max="30" value="<?= (int) ($profile['max_projects'] ?? 5) ?>">
+                </div>
+                <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; padding-top: 1.7rem;">
+                    <input type="checkbox" id="is_accepting" name="is_accepting" value="1" <?= (int) ($profile['is_accepting'] ?? 1) === 1 ? 'checked' : '' ?>>
+                    <label for="is_accepting" class="fw-600 text-sm" style="margin: 0;">Accepting New Supervisor Requests</label>
+                </div>
+                <div class="form-group full">
+                    <label class="form-label" for="expertise_areas">Expertise Areas (comma-separated)</label>
+                    <input class="form-control" id="expertise_areas" name="expertise_areas" value="<?= e($profile['expertise_areas'] ?? '') ?>">
+                </div>
+                <div class="form-group full">
+                    <label class="form-label" for="bio">Research Bio</label>
+                    <textarea class="form-control" id="bio" name="bio"><?= e($profile['bio'] ?? '') ?></textarea>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-accent">Save Supervisor Profile</button>
+        </form>
     </div>
 
-    <form method="post" action="">
-        <?= csrf_field() ?>
-        <div class="form-grid">
-            <div class="form-group">
-                <label class="form-label" for="full_name">Full Name *</label>
-                <input class="form-control" id="full_name" name="full_name" required value="<?= e($profile['full_name']) ?>">
-            </div>
-            <div class="form-group">
-                <label class="form-label" for="email">IUBAT Email Address</label>
-                <input class="form-control" id="email" value="<?= e($profile['email']) ?>" disabled>
-            </div>
-            <div class="form-group">
-                <label class="form-label" for="department">Department *</label>
-                <input class="form-control" id="department" name="department" required value="<?= e($profile['department']) ?>">
-            </div>
-            <div class="form-group">
-                <label class="form-label" for="student_code">Student ID</label>
-                <input class="form-control" id="student_code" name="student_code" value="<?= e($profile['student_code'] ?? '') ?>">
-            </div>
-            <div class="form-group">
-                <label class="form-label" for="semester">Semester / Year</label>
-                <input class="form-control" id="semester" name="semester" value="<?= e($profile['semester'] ?? '') ?>">
-            </div>
-            <div class="form-group">
-                <label class="form-label" for="phone">Phone Number</label>
-                <input class="form-control" id="phone" name="phone" value="<?= e($profile['phone'] ?? '') ?>">
-            </div>
-            <div class="form-group">
-                <label class="form-label" for="availability_status">Team Availability</label>
-                <select class="form-control" id="availability_status" name="availability_status">
-                    <?php $av = $profile['availability_status'] ?? 'available'; ?>
-                    <option value="available" <?= $av === 'available' ? 'selected' : '' ?>>Available for Team</option>
-                    <option value="in_team" <?= $av === 'in_team' ? 'selected' : '' ?>>In a Team (Open to Discuss)</option>
-                    <option value="busy" <?= $av === 'busy' ? 'selected' : '' ?>>Busy / Not Looking</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label class="form-label" for="skills">Technical &amp; Research Skills (comma-separated)</label>
-                <input class="form-control" id="skills" name="skills" value="<?= e($profile['skills'] ?? '') ?>" placeholder="Python, TensorFlow, PHP, MySQL, LaTeX">
-            </div>
-            <div class="form-group full">
-                <label class="form-label" for="research_interests">Research Interests</label>
-                <input class="form-control" id="research_interests" name="research_interests" value="<?= e($profile['research_interests'] ?? '') ?>" placeholder="NLP, Cybersecurity, IoT, Data Mining">
-            </div>
-            <div class="form-group full">
-                <label class="form-label" for="bio">Short Academic Bio</label>
-                <textarea class="form-control" id="bio" name="bio" placeholder="Summarize your past projects, coursework, and research goals..."><?= e($profile['bio'] ?? '') ?></textarea>
-            </div>
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Database Backup &amp; Recovery</h2>
         </div>
-        <button type="submit" class="btn btn-primary">Save Profile</button>
-    </form>
+        <p class="text-sm text-muted">
+            Download a full SQL snapshot of the <code>research_portal</code> database for safe backup and recovery.
+            To restore, import the downloaded <code>.sql</code> file via phpMyAdmin or MySQL CLI.
+        </p>
+        <a href="<?= e(base_url('supervisor/backup.php')) ?>" class="btn btn-outline">Download SQL Database Backup</a>
+    </div>
 </div>
 
 <?php render_dashboard_end(); ?>

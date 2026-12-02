@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Dashboard — ResearchHub</title>
+    <title>Supervisor Dashboard — ResearchHub</title>
     <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 <body>
@@ -17,7 +17,7 @@
                 <span class="brand-mark">R</span>
                 <div>
                     <span class="brand-title">ResearchHub</span>
-                    <span class="brand-sub">Student Portal</span>
+                    <span class="brand-sub">Supervisor Portal</span>
                 </div>
             </a>
         </div>
@@ -31,17 +31,17 @@
                 <span class="nav-icon">&#9638;</span>
                 <span class="nav-label">Dashboard</span>
             </a>
+            <a href="requests.php" class="nav-item">
+                <span class="nav-icon">&#128229;</span>
+                <span class="nav-label">Supervisor Requests</span>
+            </a>
+            <a href="proposals.php" class="nav-item">
+                <span class="nav-icon">&#128196;</span>
+                <span class="nav-label">Proposals &amp; Reports</span>
+            </a>
             <a href="projects.php" class="nav-item">
-                <span class="nav-icon">&#128193;</span>
-                <span class="nav-label">Research Projects</span>
-            </a>
-            <a href="team_finder.php" class="nav-item">
-                <span class="nav-icon">&#10024;</span>
-                <span class="nav-label">AI Team Finder</span>
-            </a>
-            <a href="supervisors.php" class="nav-item">
-                <span class="nav-icon">&#127891;</span>
-                <span class="nav-label">Supervisors</span>
+                <span class="nav-icon">&#128202;</span>
+                <span class="nav-label">Supervised Projects</span>
             </a>
             <a href="notifications.php" class="nav-item">
                 <span class="nav-icon">&#128276;</span>
@@ -57,11 +57,11 @@
             <div class="user-chip">
                 <div class="user-avatar">S</div>
                 <div class="user-meta">
-                    <div class="user-name">Student Account</div>
-                    <div class="user-role">Student Portal</div>
+                    <div class="user-name">Supervisor Account</div>
+                    <div class="user-role">Supervisor Portal</div>
                 </div>
             </div>
-            <a href="../auth/supervisor_login.html" class="btn btn-primary btn-sm btn-block mb-1">Supervisor Login</a>
+            <a href="../auth/student_login.html" class="btn btn-primary btn-sm btn-block mb-1">Student Login</a>
             <a href="../auth/logout.php" class="btn btn-outline btn-sm btn-block">Sign Out</a>
         </div>
     </aside>
@@ -70,13 +70,13 @@
         <header class="topbar">
             <div class="topbar-left">
                 <label for="sidebar-toggle" class="menu-btn" title="Menu">&#9776;</label>
-                <h1 class="page-heading">Student Dashboard</h1>
+                <h1 class="page-heading">Supervisor Dashboard</h1>
             </div>
             <div class="topbar-right">
                 <a href="../index.html" class="btn btn-outline btn-sm">Home</a>
-                <a href="../auth/supervisor_login.html" class="btn btn-outline btn-sm">Supervisor Login</a>
+                <a href="../auth/student_login.html" class="btn btn-outline btn-sm">Student Login</a>
                 <a href="notifications.php" class="notif-pill">Alerts</a>
-                <span class="role-pill">Student</span>
+                <span class="role-pill">Supervisor</span>
             </div>
         </header>
 
@@ -85,24 +85,24 @@
                 <div class="flex-between">
                     <div>
                         <h2 class="card-title">Quick Actions</h2>
-                        <p class="text-sm text-muted mb-0">Start a project, discover AI-matched teammates, or request a supervisor.</p>
+                        <p class="text-sm text-muted mb-0">Respond to student requests, review submitted proposals/reports, or monitor project progress.</p>
                     </div>
                     <div class="flex-wrap">
-                        <a href="projects.php#create-project" class="btn btn-primary btn-sm">+ New Research Project</a>
-                        <a href="team_finder.php" class="btn btn-accent btn-sm">AI Team Finder</a>
-                        <a href="supervisors.php" class="btn btn-outline btn-sm">Find Supervisor</a>
-                        <a href="profile.php" class="btn btn-outline btn-sm">Update Skills</a>
+                        <a href="requests.php" class="btn btn-primary btn-sm">Review Requests</a>
+                        <a href="proposals.php" class="btn btn-accent btn-sm">Proposals &amp; Final Reports</a>
+                        <a href="projects.php" class="btn btn-outline btn-sm">Monitor Projects</a>
+                        <a href="profile.php" class="btn btn-outline btn-sm">Profile &amp; Backup</a>
                     </div>
                 </div>
             </div>
 
             <div class="card">
                 <div class="card-header">
-                    <h2 class="card-title">Live Student Workspace</h2>
-                    <a href="../auth/student_login.html" class="btn btn-primary btn-sm">Sign In for Live Data</a>
+                    <h2 class="card-title">Live Supervisor Workspace</h2>
+                    <a href="../auth/supervisor_login.html" class="btn btn-accent btn-sm">Sign In for Live Data</a>
                 </div>
                 <p class="text-sm text-muted mb-0">
-                    Sign in via <a href="../auth/student_login.html">Student Login</a> to load your live projects, tasks, AI team recommendations, and supervisor updates from MySQL.
+                    Sign in via <a href="../auth/supervisor_login.html">Supervisor Login</a> to manage supervisor requests, approve proposals, monitor teams, and provide feedback.
                 </p>
             </div>
         </main>
